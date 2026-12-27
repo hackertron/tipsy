@@ -71,4 +71,4 @@ $('end').onclick=()=>{clearInterval(timer);S.scr='over';V?.clear();show()};
 $('again').onclick=()=>{S.scr='setup';show()};
 show();
 // The game still works as plain cards if 3D is unavailable.
-try{const m=await import('./scene.js');try{await document.fonts.load('600 40px Outfit')}catch(e){}V=m.makeScene($('view'),D);seat()}catch(e){console.warn('3D unavailable',e);V=null}
+try{const m=await import('./scene.js');try{await document.fonts.load('600 40px Outfit')}catch(e){}V=m.makeScene($('view'),D);seat()}catch(e){console.warn('3D unavailable',e);V=null;document.body.classList.add('flat')}
