@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tipsy 微醺</title>
+<meta name="claude:search" content="A bilingual English and Chinese drinking card game for adults. Players enter names, choose a heat level, then pass one phone around for truths, dares, votes, never have I ever and duels, with a sip count for each person. Deep red room, cream playing cards and two clinking glasses. Also a party game, truth or dare, or 酒桌游戏.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Outfit:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#8c1030;--deep:#5c0820;--card:#fff0e8;--ink:#2d0611;--pink:#ff9fb2;--hot:#e3174f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff4ef;font:16px/1.5 Outfit,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Chonburi,"Songti SC","Noto Serif SC",serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;background:var(--deep);touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{background:var(--card);color:var(--hot);font-weight:600;font-size:18px}
+[hidden]{display:none!important}
+[data-l=en] .zh,[data-l=zh] .en{display:none}
+.zh{margin-inline-start:.35em}[data-l=zh] .zh{margin:0}
+main{max-width:560px;min-height:100%;margin:auto;padding:14px 18px 24px;display:flex;flex-direction:column;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-l="both">
+<main id="setup">
+<style>
+.lang{display:flex;gap:4px;align-self:flex-end;background:var(--deep);border-radius:14px}
+.lang button{min-height:44px;padding:6px 14px;background:none}
+.lang [aria-pressed=true]{background:var(--pink);color:var(--ink)}
+#art{width:100%;max-height:250px;display:block}
+@keyframes l{from{transform:rotate(-7deg)}to{transform:none}}@keyframes r{from{transform:rotate(7deg)}to{transform:none}}
+#gl,#gr{transform-box:fill-box;transform-origin:50% 100%}#gl{animation:l .7s ease-in}#gr{animation:r .7s ease-in}
+#setup h1{font-size:46px;text-align:center}
+#add{display:flex;gap:8px}#add input{flex:1;height:50px;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:0 14px}
+#names{display:flex;flex-wrap:wrap;gap:8px}
+#names button{background:var(--pink);color:var(--ink);min-height:44px}
+#heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#heat button{padding:10px 4px;line-height:1.3}#heat span{display:block;margin:0}
+#heat [aria-pressed=true]{background:var(--hot);box-shadow:inset 0 0 0 3px var(--card)}
+label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;height:24px;flex:none;accent-color:var(--hot)}
+#msg{min-height:1.5em;margin:0;color:#ffd3dc;text-align:center}
+.zl{display:block;margin:0!important}
+</style>
+<div class="lang" role="group" aria-label="Language"><button data-lang="both">EN+中</button><button data-lang="en">EN</button><button data-lang="zh">中文</button></div>
+<svg id="art" viewBox="0 0 500 250" role="img" aria-label="Two glasses clinking under a red moon">
+<circle cx="250" cy="125" r="118" fill="#d3214f"/><path d="M250 7a118 118 0 0 1 0 236a160 160 0 0 0 0-236" fill="#b3163f"/>
+<g id="gl"><g transform="rotate(14 190 130)"><path d="M132 42h112q4 88-56 92q-60-4-56-92" fill="#ffd9dd"/><path d="M134 78h108q-6 50-54 54q-48-4-54-54" fill="#ff7d98"/><path d="M212 78h30q-6 50-54 54q22-14 24-54" fill="#e34a70"/><path d="M184 133h8v72h-8z" fill="#ffd9dd"/><ellipse cx="188" cy="209" rx="36" ry="7" fill="#ffd9dd"/><path d="M145 52q-1 36 14 56" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>
+<g id="gr"><g transform="rotate(-14 310 130)"><path d="M256 42h112q4 88-56 92q-60-4-56-92" fill="#fff0e8"/><path d="M258 66h108q-4 62-54 66q-50-4-54-66" fill="#ffc266"/><path d="M336 66h30q-4 62-54 66q24-18 24-66" fill="#ef9a3c"/><path d="M308 133h8v72h-8z" fill="#fff0e8"/><ellipse cx="312" cy="209" rx="36" ry="7" fill="#fff0e8"/><path d="M269 50q-1 38 14 58" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>
+<g fill="#fff0e8"><circle cx="250" cy="22" r="6"/><circle cx="230" cy="8" r="4"/><circle cx="272" cy="9" r="5"/></g>
+</svg>
+<h1>Tipsy 微醺</h1>
+<form id="add"><input id="nm" maxlength="14" autocomplete="off" aria-label="Player name 玩家名字" placeholder="Player name 玩家名字"><button><span class="en">Add</span><span class="zh">添加</span></button></form>
+<div id="names"></div>
+<div id="heat" role="group" aria-label="Heat 尺度">
+<button data-h="1"><span class="en">Warm</span><span class="zh">微热</span></button><button data-h="2"><span class="en">Flirty</span><span class="zh">暧昧</span></button><button data-h="3"><span class="en">Steamy</span><span class="zh">火辣</span></button></div>
+<label class="ok"><input type="checkbox" id="age"><span><span class="en">Everyone playing is 18+ and of legal drinking age here. Any card can be swapped, and water counts as a sip.</span><span class="zh zl">所有玩家均已成年并达到当地法定饮酒年龄。任何牌都可以换，喝水也算。</span></span></label>
+<button class="main" id="go"><span class="en">Deal the cards</span><span class="zh">开始发牌</span></button>
+<p id="msg" role="status"></p>
+</main>
+<main id="play" hidden>
+<style>
+#bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#who{text-align:center;font-size:34px;overflow-wrap:anywhere}
+#card{flex:1;min-height:330px;background:var(--card);color:var(--ink);border-radius:24px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;box-shadow:0 10px 0 var(--deep)}
+#card.in{animation:deal .32s ease-out}@keyframes deal{from{transform:translateY(40px) rotate(4deg);opacity:0}}
+#kind{color:var(--hot);font-size:24px}#body{display:grid;gap:14px}
+#ten{font-size:23px;line-height:1.3;font-weight:600}#tzh{font-size:22px;line-height:1.45;margin:0}
+#cost{font-weight:600;color:#7a1b35}
+#pick{display:flex;flex-wrap:wrap;gap:8px}#pick button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+#acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}#acts .main:only-of-type{grid-column:1/-1}
+#swap{background:none;text-decoration:underline;text-underline-offset:4px}
+</style>
+<div id="bar"><button id="end"><span class="en">End</span><span class="zh">结束</span></button><div class="lang" role="group" aria-label="Language"><button data-lang="both">EN+中</button><button data-lang="en">EN</button><button data-lang="zh">中文</button></div></div>
+<h2 id="who"></h2>
+<section id="card" aria-live="polite"><div class="big" id="kind"></div><div id="body"><div class="en" id="ten" lang="en"></div><div class="zh" id="tzh" lang="zh-CN"></div></div><div id="cost"></div></section>
+<div id="pick"></div><div id="acts"></div>
+<button id="swap"><span class="en">Swap this card, no penalty</span><span class="zh">换一张，不罚</span></button>
+</main>
+<main id="over" hidden>
+<style>
+#over h2{font-size:40px;text-align:center;margin-top:24px}
+#tally{display:grid;gap:14px}#tally b{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+#tally i{display:block;height:18px;border-radius:9px;background:var(--pink);min-width:6px;margin-top:4px}
+</style>
+<h2><span class="en">Last call</span><span class="zh">散场</span></h2>
+<div id="tally"></div>
+<p><span class="en">Drink some water and get everyone home safely. No driving.</span><span class="zh zl">喝点水，确保每个人安全到家。喝酒不开车。</span></p>
+<button class="main" id="again"><span class="en">Play again</span><span class="zh">再来一局</span></button>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const K={t:['Truth','真心话'],d:['Dare','大冒险'],n:['Never have I ever','我从来没有'],v:['Vote','投票'],b:['Duel','对决'],w:['Water round','喝水时间']};
+// [type, heat, sips, English, Chinese]; {q} = another player
+const C=[
+['t',1,1,"What's the first thing you notice when you find someone attractive?","你觉得一个人有魅力时，最先注意到什么？"],
+['t',1,1,"What's the worst date you've ever been on?","你经历过最糟糕的约会是什么样的？"],
+['t',1,1,"What's your most reliable flirting move? Demonstrate it on the air.","你最拿手的撩人招数是什么？对着空气演示一下。"],
+['t',1,2,"Who was the last person you stalked online, and why?","你最近偷偷翻过谁的社交主页？为什么？"],
+['t',1,1,"What small thing instantly turns you off?","什么小细节会让你瞬间下头？"],
+['d',1,1,"Say \"I miss you\" in three voices: sweet, furious and drunk.","用三种语气说“我想你了”：甜蜜、愤怒、喝醉。"],
+['d',1,1,"Give {q} your best pickup line in the language you speak worse.","用你比较不熟的语言，对{q}说一句最撩的搭讪话。"],
+['d',1,2,"Hold eye contact with {q} for 20 seconds. First to laugh sips.","和{q}对视20秒，先笑的人喝。"],
+['d',1,1,"Do your sexiest walk across the room.","用你最性感的步伐走过房间。"],
+['d',1,1,"Compliment everyone here in one sentence each.","用一句话分别夸一夸在场每个人。"],
+['n',1,1,"Never have I ever texted an ex after midnight.","我从来没有在半夜给前任发过消息。"],
+['n',1,1,"Never have I ever pretended to be single.","我从来没有假装过自己单身。"],
+['n',1,1,"Never have I ever had a crush on a friend's sibling.","我从来没有喜欢过朋友的兄弟姐妹。"],
+['n',1,1,"Never have I ever kissed someone whose name I didn't know.","我从来没有吻过不知道名字的人。"],
+['v',1,1,"Who here is the biggest flirt?","在场谁最会撩？"],
+['v',1,1,"Who would fall in love on the first date?","谁会第一次约会就坠入爱河？"],
+['v',1,1,"Who gets the most dangerous after three drinks?","谁三杯下肚后最危险？"],
+['b',1,2,"Rock, paper, scissors with {q}, best of three.","和{q}石头剪刀布，三局两胜。"],
+['b',1,2,"Take turns with {q} naming love songs. First to stall loses.","和{q}轮流说情歌名，先卡住的输。"],
+['t',2,2,"Where on your body do you most like being kissed?","你最喜欢被吻身体的哪个部位？"],
+['t',2,2,"Describe the best kiss of your life. No names needed.","描述你人生中最棒的一个吻，不用说名字。"],
+['t',2,2,"What outfit on someone makes you lose focus?","别人穿什么会让你无法专心？"],
+['t',2,2,"Lights on or lights off? Defend your answer.","开灯还是关灯？说出你的理由。"],
+['t',2,2,"What's the riskiest text you've sent to the wrong person?","你误发给别人最尴尬的一条暧昧消息是什么？"],
+['t',2,2,"What's a surprisingly ordinary thing you find sexy?","有什么很普通的事让你觉得特别性感？"],
+['d',2,2,"Read your last sent message aloud in your bedroom voice.","用最撩人的声音念出你发的最后一条消息。"],
+['d',2,2,"Whisper something that would make {q} blush. If they do, they sip.","对{q}悄悄说一句让人脸红的话，脸红了就罚对方喝。"],
+['d',2,2,"Eat or drink something as seductively as you can.","用最诱惑的方式吃或喝一样东西。"],
+['d',2,2,"Slow dance for 30 seconds with anyone who says yes.","和愿意的人慢舞30秒。"],
+['d',2,2,"Take off one accessory or sock like it's a striptease.","像跳脱衣舞一样摘下一件配饰或脱一只袜子。"],
+['d',2,2,"Describe {q} as if they were an expensive wine.","把{q}当成一瓶名贵的酒来形容。"],
+['n',2,1,"Never have I ever sent a spicy photo.","我从来没有发过火辣的照片。"],
+['n',2,1,"Never have I ever had a friend with benefits.","我从来没有过炮友。"],
+['n',2,1,"Never have I ever kissed two people in one night.","我从来没有一晚上吻过两个人。"],
+['n',2,1,"Never have I ever faked being asleep to avoid sex.","我从来没有为了躲避亲热而装睡。"],
+['v',2,2,"Who is secretly the wildest in bed?","谁在床上其实最狂野？"],
+['v',2,2,"Who gives the best kisses, judging only by looks?","只看外表，谁的吻技最好？"],
+['v',2,2,"Who has the most seductive voice?","谁的声音最勾人？"],
+['b',2,2,"You and {q} each fake a phone call with a lover. The group picks the loser.","你和{q}各演一段与情人的通话，大家选出输家。"],
+['b',2,2,"Sexiest pose against {q}. The group picks the loser.","和{q}比最性感的姿势，大家选出输家。"],
+['t',3,3,"What fantasy have you never said out loud?","你有什么从没说出口的幻想？"],
+['t',3,3,"Where's the most daring place you've hooked up?","你亲热过最大胆的地点是哪里？"],
+['t',3,3,"What's the fastest way to turn you on?","怎样能最快让你有感觉？"],
+['t',3,3,"In charge or taken charge of? Give one detail.","你喜欢主导还是被主导？说一个细节。"],
+['t',3,3,"What's one thing you want to try but haven't yet?","你想尝试但还没试过的一件事是什么？"],
+['t',3,3,"What's the best compliment you've had in bed?","你在床上听过最棒的夸奖是什么？"],
+['d',3,3,"Kiss the neck or hand of anyone who says yes.","亲吻一位愿意的人的脖子或手。"],
+['d',3,3,"Give a 20-second lap dance to a willing player, or to a chair.","给愿意的人跳20秒大腿舞，没人就给椅子跳。"],
+['d',3,3,"Fake the most dramatic moan you can. Commit to it.","发出你最夸张的假呻吟，要投入。"],
+['d',3,3,"Trace a word on a willing player's back. If they can't guess it, they sip.","在愿意的人背上写一个字，猜不出来对方喝。"],
+['d',3,3,"Remove one piece of clothing you're comfortable losing until your next turn.","脱掉一件你愿意脱的衣物，直到下次轮到你。"],
+['d',3,3,"Narrate a steamy scene in three sentences. Someone else picks the location.","用三句话讲一段火辣情节，地点由别人定。"],
+['n',3,2,"Never have I ever had sex somewhere I could have been caught.","我从来没有在可能被发现的地方做过爱。"],
+['n',3,2,"Never have I ever used handcuffs or a blindfold.","我从来没有用过手铐或眼罩。"],
+['n',3,2,"Never have I ever had a threesome.","我从来没有试过三人行。"],
+['n',3,2,"Never have I ever said the wrong name in bed.","我从来没有在床上叫错过名字。"],
+['n',3,2,"Never have I ever owned a toy I had to hide.","我从来没有过需要藏起来的情趣玩具。"],
+['v',3,3,"Who has the kinkiest search history?","谁的搜索记录最重口？"],
+['v',3,3,"Who would be the loudest?","谁会叫得最大声？"],
+['v',3,3,"Who would break the bed?","谁会把床弄塌？"],
+['b',3,3,"Dirty talk about food, you against {q}. First to laugh loses.","和{q}用食物说情话，越色越好，先笑的输。"],
+['b',3,3,"You and {q} each guess the other's biggest turn-on. A wrong guess loses.","你和{q}互猜对方最大的兴奋点，猜错的输。"]
+];
+let S={p:[],h:2,l:'both',scr:'setup',turn:-1,n:0,card:null,q:0,used:[],sel:[]};
+try{const o=JSON.parse(localStorage.tipsy||'{}');if(Array.isArray(o.p))S.p=o.p.map(n=>({n:String(n),s:0,d:0}));if(o.l)S.l=o.l;if(o.h)S.h=o.h}catch(e){}
+const save=()=>{try{localStorage.tipsy=JSON.stringify({p:S.p.map(x=>x.n),l:S.l,h:S.h})}catch(e){}};
+const bi=(el,a)=>{el.replaceChildren(...['en','zh'].map((c,i)=>{const s=document.createElement('span');s.className=c;s.textContent=a[i];return s}))};
+const btn=(par,a,f,cls)=>{const b=document.createElement('button');Array.isArray(a)?bi(b,a):b.textContent=a;b.className=cls||'';b.onclick=f;par.append(b);return b};
+const msg=a=>bi($('msg'),a);
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const cur=()=>S.card==='w'?['w',1,1,"Everyone drinks a full glass of water. Hydrated people are hotter.","所有人喝一杯水，水润的人更性感。"]:C[S.card];
+const draw=()=>{
+  S.sel=[];
+  if(S.n&&S.n%10===0&&S.card!=='w'){S.card='w';return}
+  const ok=i=>C[i][1]<=S.h&&C[i][1]>=S.h-1;
+  let pool=C.map((_,i)=>i).filter(i=>ok(i)&&!S.used.includes(i));
+  if(!pool.length){S.used=[];pool=C.map((_,i)=>i).filter(i=>ok(i)&&i!==S.card)}
+  S.card=pickOne(pool);S.used.push(S.card);
+  S.q=pickOne(S.p.map((_,i)=>i).filter(i=>i!==S.turn));
+};
+const next=()=>{if(S.card!=='w')S.n++;const wasW=S.card==='w';
+  if(!wasW&&S.n%10===0){draw();show(1);return}
+  S.turn=(S.turn+1)%S.p.length;if(wasW){S.card=null;const n=S.n;S.n=1;draw();S.n=n}else draw();show(1)};
+const swap=()=>{const n=S.n;S.n=1;draw();S.n=n;show(1)};
+function show(anim){
+  document.body.dataset.l=S.l;
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.l));
+  document.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===S.h));
+  for(const s of['setup','play','over'])$(s).hidden=S.scr!==s;
+  if(S.scr==='setup'){$('names').replaceChildren();S.p.forEach((x,i)=>btn($('names'),x.n+'  ×',()=>{S.p.splice(i,1);save();show()}).setAttribute('aria-label','Remove 移除 '+x.n))}
+  if(S.scr==='play'){
+    const c=cur(),k=c[0],me=S.p[S.turn],solo=k==='t'||k==='d',fill=s=>s.split('{q}').join(S.p[S.q].n);
+    if(k==='w')bi($('who'),['Everyone','全员']);else $('who').textContent=me.n;
+    bi($('kind'),K[k]);$('ten').textContent=fill(c[3]);$('tzh').textContent=fill(c[4]);
+    const s=c[2],e=s>1?s+' sips':'1 sip';
+    bi($('cost'),{t:['Answer, or take '+e,'回答，或喝'+s+'口'],d:['Do it, or take '+e,'完成，或喝'+s+'口'],n:['If you have, take '+e,'做过的人喝'+s+'口'],v:['Point on three. Most votes: '+e,'数三下一起指，票数最多的喝'+s+'口'],b:['Loser takes '+e,'输的人喝'+s+'口'],w:['No excuses','不许赖']}[k]);
+    $('pick').replaceChildren();$('acts').replaceChildren();$('swap').hidden=k==='w';
+    if(solo){
+      btn($('acts'),['Pass, sip '+s,'认怂，喝'+s+'口'],()=>{me.s+=s;next()});
+      btn($('acts'),['Done','完成'],()=>{me.d++;next()},'main');
+    }else{
+      if(k!=='w')(k==='b'?[S.turn,S.q]:S.p.map((_,i)=>i)).forEach(i=>{const b=btn($('pick'),S.p[i].n,()=>{S.sel=S.sel.includes(i)?S.sel.filter(x=>x!==i):[...S.sel,i];show()});b.setAttribute('aria-pressed',S.sel.includes(i))});
+      btn($('acts'),k==='w'||!S.sel.length?['Next card','下一张']:['They drink, next','罚喝，下一张'],()=>{S.sel.forEach(i=>S.p[i].s+=s);next()},'main');
+    }
+    if(anim){const el=$('card');el.classList.remove('in');void el.offsetWidth;el.classList.add('in');scrollTo(0,0)}
+  }
+  if(S.scr==='over'){
+    const m=Math.max(1,...S.p.map(x=>x.s));$('tally').replaceChildren(...[...S.p].sort((a,b)=>b.s-a.s).map(x=>{
+      const d=document.createElement('div'),b=document.createElement('b'),n=document.createElement('span'),t=document.createElement('span'),i=document.createElement('i');
+      n.textContent=x.n;bi(t,[x.s+(x.s===1?' sip, ':' sips, ')+x.d+' done',x.s+'口，完成'+x.d+'次']);i.style.width=x.s/m*100+'%';b.append(n,t);d.append(b,i);return d}));
+  }
+}
+$('add').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;
+  if(S.p.length>=12)return msg(['12 players is the limit.','最多12人。']);
+  S.p.push({n,s:0,d:0});$('nm').value='';msg(['','']);save();show();$('nm').focus()};
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.l=b.dataset.lang;save();show()});
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.h=+b.dataset.h;save();show()});
+$('go').onclick=()=>{
+  if($('nm').value.trim())$('add').onsubmit({preventDefault(){}});
+  if(S.p.length<2)return msg(['Add at least two players.','至少添加两名玩家。']);
+  if(!$('age').checked)return msg(['Tick the age box first.','请先勾选年龄确认。']);
+  msg(['','']);S.p.forEach(x=>{x.s=0;x.d=0});Object.assign(S,{scr:'play',turn:0,n:0,used:[],card:null});draw();show(1)};
+$('swap').onclick=swap;
+$('end').onclick=()=>{S.scr='over';show();scrollTo(0,0)};
+$('again').onclick=()=>{S.scr='setup';show();scrollTo(0,0)};
+const start=d=>{if(d&&Array.isArray(d.p))S=d;show()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+show();hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
