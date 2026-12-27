@@ -1,68 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tipsy after dark 微醺深夜版</title>
-<meta name="description" content="A 3D spin-the-bottle drinking game in English and Chinese. Adults only. 中英双语3D转瓶酒桌游戏，仅限成年人。">
-<meta name="claude:search" content="A 3D spin-the-bottle drinking game for adults in English and Chinese. Players sit around a red velvet table as candles, spin a glass bottle, then pick a truth, a dare or a roll of two naughty dice. It has a party deck and a couple deck.">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<style>
-@font-face{font-family:Limelight;src:url(vendor/limelight-latin-400-normal.woff2);font-display:swap}
-@font-face{font-family:Outfit;font-weight:400;src:url(vendor/outfit-latin-400-normal.woff2);font-display:swap}
-@font-face{font-family:Outfit;font-weight:600;src:url(vendor/outfit-latin-600-normal.woff2);font-display:swap}
-:root{color-scheme:dark;--bg:#1a040b;--up:#3d0a1a;--ink:#ffe9e0;--lip:#dd1639;--wax:#ffb27a}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;display:grid;grid-template-rows:minmax(290px,47dvh) auto;overflow-x:clip}
-button,input{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:24px;padding:8px 18px;background:var(--up);cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-button:disabled{opacity:.55;cursor:default}
-.main{background:var(--lip);color:#fff;font-weight:600;font-size:18px}
-[aria-pressed=true]{background:var(--wax);color:#2b0610}
-[hidden]{display:none!important}
-[data-l=en] .zh,[data-l=zh] .en{display:none}
-.zh{margin-inline-start:.35em}[data-l=zh] .zh,.zl{margin:0!important}.zl{display:block}[data-l=en] .zl{display:none}
-#stage{position:relative;overflow:hidden}#view{position:absolute;inset:52px 0 0}#stage canvas{display:block;position:absolute;inset:0}
-#lang{position:absolute;z-index:2;right:12px;top:12px;display:flex;background:var(--bg);border-radius:24px}
-#lang button{min-height:44px;padding:6px 13px;background:none}#lang [aria-pressed=true]{background:var(--wax)}
-#end{position:absolute;z-index:2;left:12px;top:12px;min-height:44px}
-main{width:100%;max-width:560px;margin:auto;padding:12px 18px 24px;display:grid;gap:14px;align-self:start}
-h1,h2{font-family:Limelight,"Songti SC","Noto Serif SC",serif;font-weight:400;line-height:1.1;margin:0;text-align:center;overflow-wrap:anywhere}
-h1{font-size:34px}h2{font-size:32px;color:var(--wax)}
-.row{display:flex;gap:8px;flex-wrap:wrap}.two,.three{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three button{padding:8px 4px;font-weight:600}.three .zh{display:block;margin:0}[data-l=en] .three .zh{display:none}
-#add{display:flex;gap:8px}#nm{flex:1;height:48px;border:0;border-radius:24px;padding:0 18px;background:var(--ink);color:#2b0610}
-label{display:flex;gap:12px}label input{width:24px;height:24px;flex:none;accent-color:var(--lip)}
-p{margin:0}#msg{min-height:1.45em;text-align:center;color:var(--wax)}
-#txt{display:grid;gap:10px;text-align:center;min-height:120px;align-content:center}
-#ten{font-size:22px;line-height:1.3;font-weight:600}#tzh{font-size:21px;margin:0}
-#cost{text-align:center;color:#f3b9ae}
-#swap{background:none;text-decoration:underline;text-underline-offset:4px}
-#tally{display:grid;gap:12px}#tally div{display:flex;justify-content:space-between;gap:12px;font-size:18px}
-@media(min-width:860px){body{grid-template:minmax(0,1fr)/minmax(0,1.3fr) minmax(360px,1fr)}main{align-self:center}h1{font-size:44px}}
-.flat{grid-template:68px minmax(0,auto)/minmax(0,1fr)}
-</style></head><body data-l="both">
-<div id="stage"><div id="view"></div><button id="end" hidden><span class="en">End</span><span class="zh">结束</span></button>
-<div id="lang" role="group" aria-label="Language 语言"><button data-lang="both">EN+中</button><button data-lang="en">EN</button><button data-lang="zh">中文</button></div></div>
-<main id="setup">
-<h1>Tipsy after dark<span class="zh zl">微醺深夜版</span></h1>
-<form id="add"><input id="nm" maxlength="12" autocomplete="off" aria-label="Player name 玩家名字" placeholder="Player name 玩家名字"><button><span class="en">Add</span><span class="zh">添加</span></button></form>
-<div class="row" id="names"></div>
-<div class="two" role="group" aria-label="Deck 牌组"><button data-m="party"><span class="en">Party</span><span class="zh">派对</span></button><button data-m="couple"><span class="en">Couple</span><span class="zh">情侣</span></button></div>
-<label><input type="checkbox" id="age"><span><span class="en">Everyone is 18+, of legal drinking age, and up for this. Touch only after a clear yes. A no costs nothing, and water counts.</span><span class="zh zl">所有人均已成年、达到法定饮酒年龄并自愿参加。先得到明确同意再触碰，拒绝不受罚，喝水也算。</span></span></label>
-<button class="main" id="go"><span class="en">Light the candles</span><span class="zh">点上蜡烛</span></button>
-<p id="msg" role="status"></p>
-</main>
-<main id="play" hidden>
-<h2 id="who"></h2>
-<div id="txt" aria-live="polite"><div class="en" id="ten" lang="en"></div><div class="zh" id="tzh" lang="zh-CN"></div></div>
-<p id="cost"></p><div id="acts"></div>
-<button id="swap"><span class="en">Swap it, no penalty</span><span class="zh">换一个，不罚</span></button>
-</main>
-<main id="over" hidden>
-<h1><span class="en">Lights out</span><span class="zh">熄灯</span></h1><div id="tally"></div>
-<p><span class="en">Water for everyone, and nobody drives.</span><span class="zh zl">都喝点水，喝酒不开车。</span></p>
-<button class="main" id="again"><span class="en">Play again</span><span class="zh">再来一局</span></button>
-</main>
-<script src="cards.js"></script>
-<script type="module" src="game.js"></script>
-</body></html>
+<meta name="robots" content="noindex">
+<title>No longer available</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1a040b;color:#ffe9e0;font:22px/1.5 Georgia,serif;text-align:center}p{max-width:24em;padding:24px;margin:0}</style>
+</head><body><p>Thank you for playing my game, but it's no longer available, since trust is broken.</p></body></html>
