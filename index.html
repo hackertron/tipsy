@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tipsy 微醺</title>
-<meta name="claude:search" content="A bilingual English and Chinese drinking card game for adults. Players enter names, choose a heat level, then pass one phone around for truths, dares, votes, never have I ever and duels, with a sip count for each person. Deep red room, cream playing cards and two clinking glasses. Also a party game, truth or dare, or 酒桌游戏.">
+<meta name="claude:search" content="A bilingual English and Chinese drinking card game for adults. Players enter names, choose a clean friends mode or a heat level, then pass one phone around for truths, dares, votes, never have I ever and duels, with a sip count for each person. Deep red room, cream playing cards and two clinking glasses. Also a party game, truth or dare, or 酒桌游戏.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Outfit:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#8c1030;--deep:#5c0820;--card:#fff0e8;--ink:#2d0611;--pink:#ff9fb2;--hot:#e3174f}
@@ -15,7 +15,7 @@ button{min-height:48px;border:0;border-radius:14px;padding:8px 16px;cursor:point
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .main{background:var(--card);color:var(--hot);font-weight:600;font-size:18px}
 [hidden]{display:none!important}
-[data-l=en] .zh,[data-l=zh] .en{display:none}
+[data-l=en] .zh,[data-l=zh] .en{display:none!important}
 .zh{margin-inline-start:.35em}[data-l=zh] .zh{margin:0}
 main{max-width:560px;min-height:100%;margin:auto;padding:14px 18px 24px;display:flex;flex-direction:column;gap:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -34,6 +34,7 @@ main{max-width:560px;min-height:100%;margin:auto;padding:14px 18px 24px;display:
 #names button{background:var(--pink);color:var(--ink);min-height:44px}
 #heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #heat button{padding:10px 4px;line-height:1.3}#heat span{display:block;margin:0}
+#heat .pal{grid-column:1/-1}#heat .pal small{display:block;font-size:14px;opacity:.9}#heat .pal b{font-weight:600}#heat .pal b span{display:inline}#heat .pal b .zh{margin-inline-start:.35em}
 #heat [aria-pressed=true]{background:var(--hot);box-shadow:inset 0 0 0 3px var(--card)}
 label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;height:24px;flex:none;accent-color:var(--hot)}
 #msg{min-height:1.5em;margin:0;color:#ffd3dc;text-align:center}
@@ -50,6 +51,7 @@ label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;
 <form id="add"><input id="nm" maxlength="14" autocomplete="off" aria-label="Player name 玩家名字" placeholder="Player name 玩家名字"><button><span class="en">Add</span><span class="zh">添加</span></button></form>
 <div id="names"></div>
 <div id="heat" role="group" aria-label="Heat 尺度">
+<button class="pal" data-h="0"><b><span class="en">Friends</span><span class="zh">朋友局</span></b><small><span class="en">Silly, not spicy. Any drink counts.</span><span class="zh">只搞笑，不暧昧，喝什么都行。</span></small></button>
 <button data-h="1"><span class="en">Warm</span><span class="zh">微热</span></button><button data-h="2"><span class="en">Flirty</span><span class="zh">暧昧</span></button><button data-h="3"><span class="en">Steamy</span><span class="zh">火辣</span></button></div>
 <label class="ok"><input type="checkbox" id="age"><span><span class="en">Everyone playing is 18+ and of legal drinking age here. Any card can be swapped, and water counts as a sip.</span><span class="zh zl">所有玩家均已成年并达到当地法定饮酒年龄。任何牌都可以换，喝水也算。</span></span></label>
 <button class="main" id="go"><span class="en">Deal the cards</span><span class="zh">开始发牌</span></button>
@@ -88,7 +90,7 @@ label.ok{display:flex;gap:12px;align-items:flex-start}label.ok input{width:24px;
 <script>
 {
 const $=i=>document.getElementById(i);
-const K={t:['Truth','真心话'],d:['Dare','大冒险'],n:['Never have I ever','我从来没有'],v:['Vote','投票'],b:['Duel','对决'],w:['Water round','喝水时间']};
+const K={t:['Truth','真心话'],d:['Dare','大冒险'],n:['Never have I ever','我从来没有'],v:['Vote','投票'],b:['Duel','对决'],w:['Water round','喝水时间'],g:['Group round','全员游戏'],m:['Mini dare','小惩罚']};
 // [type, heat, sips, English, Chinese]; {q} = another player
 const C=[
 ['t',1,1,"What's the first thing you notice when you find someone attractive?","你觉得一个人有魅力时，最先注意到什么？"],
@@ -154,27 +156,109 @@ const C=[
 ['b',3,3,"Dirty talk about food, you against {q}. First to laugh loses.","和{q}用食物说情话，越色越好，先笑的输。"],
 ['b',3,3,"You and {q} each guess the other's biggest turn-on. A wrong guess loses.","你和{q}互猜对方最大的兴奋点，猜错的输。"]
 ];
-let S={p:[],h:2,l:'both',scr:'setup',turn:-1,n:0,card:null,q:0,used:[],sel:[]};
-try{const o=JSON.parse(localStorage.tipsy||'{}');if(Array.isArray(o.p))S.p=o.p.map(n=>({n:String(n),s:0,d:0}));if(o.l)S.l=o.l;if(o.h)S.h=o.h}catch(e){}
+// Friends mode has its own deck, so nothing flirty can turn up in it. Keep it clean: no touching, no romance, one sip at most.
+const F=[
+['t',0,1,"What's your most useless talent? Show us if you can.","你最没用的才艺是什么？能表演就现场来一个。"],
+['t',0,1,"What did you get told off for most as a kid?","小时候你最常因为什么挨骂？"],
+['t',0,1,"What did you buy, use once and never touch again?","你买过什么东西，用了一次就开始吃灰？"],
+['t',0,1,"What's the worst thing you've ever cooked?","你做过最黑暗的料理是什么？"],
+['t',0,1,"Which song do you secretly love but would never play in front of us?","哪首歌你偷偷单曲循环，却从来不敢当众放？"],
+['t',0,1,"What's the silliest thing you've ever cried about?","你因为什么特别离谱的小事哭过？"],
+['t',0,1,"Which small lie do you tell most? \"Nearly there\" counts.","你最常撒的小谎是什么？“马上到”也算。"],
+['t',0,1,"What did you believe for far too long as a kid?","小时候大人骗你的哪句话，你信了很多年？"],
+['t',0,1,"Which app's screen time would you least like us to see?","哪个App的使用时长，你最不想让我们看到？"],
+['t',0,1,"What's your most embarrassing moment at school or work?","上学或上班时，你最社死的一刻是什么？"],
+['t',0,1,"What was your first impression of {q}? Be funny, not mean.","你对{q}的第一印象是什么？可以好笑，别太损。"],
+['t',0,1,"Share a food opinion that nobody here will agree with.","说一个在场没人会同意的美食观点，比如豆腐脑就该吃甜的。"],
+['t',0,1,"Which of your habits drives your family or flatmates mad?","家里人或室友最受不了你哪个习惯？"],
+['d',0,1,"Impersonate someone in this room until we guess who it is.","模仿在场的一个人，直到大家猜出是谁。"],
+['d',0,1,"Narrate whatever {q} is doing like a nature documentary, for 20 seconds.","用《动物世界》的旁白腔解说{q}正在干什么，持续20秒。"],
+['d',0,1,"Talk like a news anchor until your next turn.","用新闻主播的腔调说话，直到下次轮到你。"],
+['d',0,1,"Pick up the nearest object and sell it to us like a shopping channel host.","拿起手边的东西，像带货主播一样卖给我们，三二一，上链接！"],
+['d',0,1,"Sing one line of a pop song as if it were opera.","挑一句流行歌，用美声唱法唱出来。"],
+['d',0,1,"Say \"red lorry, yellow lorry\" five times, fast.","快速连说三遍“红鲤鱼与绿鲤鱼与驴”。"],
+['d',0,1,"Draw {q} in ten seconds without looking at the page.","十秒内画出{q}，全程不许看纸。"],
+['d',0,1,"Find a recent photo you're happy to share and tell us the story behind it.","翻出一张你愿意给大家看的近照，讲讲背后的故事。"],
+['d',0,1,"Speak only in questions until your next turn.","下次轮到你之前，只能用问句说话。"],
+['d',0,1,"Score the winning goal in slow motion. Celebration included.","用慢动作踢进一个绝杀球，庆祝动作也不能少。"],
+['d',0,1,"Make up a four-line rap about {q}. Rhymes are optional.","现场给{q}编四句说唱，押不押韵随缘。"],
+['d',0,1,"Let {q} choose a word you can't say until your next turn.","让{q}给你定一个禁词，下次轮到你之前都不能说。"],
+['d',0,1,"Act out a film without speaking until someone gets it.","不许出声，演一部电影，直到有人猜中。"],
+['d',0,1,"You've just won Latecomer of the Year. Give your acceptance speech.","恭喜你当选“年度迟到王”，请发表获奖感言。"],
+['n',0,1,"Never have I ever fallen asleep at the cinema.","我从来没有在电影院睡着过。"],
+['n',0,1,"Never have I ever waved back at someone who wasn't waving at me.","我从来没有热情地朝人挥手，才发现人家不是在跟我打招呼。"],
+['n',0,1,"Never have I ever faked a phone call to escape a conversation.","我从来没有假装接电话来逃离尬聊。"],
+['n',0,1,"Never have I ever said \"on my way\" while still in bed.","我从来没有赖在床上，却跟别人说“在路上了”。"],
+['n',0,1,"Never have I ever laughed at a joke I didn't get.","我从来没有假装听懂了笑话，跟着大家一起笑。"],
+['n',0,1,"Never have I ever eaten something I'd dropped on the floor.","我从来没有把掉在地上的东西捡起来吃掉。"],
+['n',0,1,"Never have I ever forgotten a name seconds after hearing it.","我从来没有刚问完别人名字，转头就忘。"],
+['n',0,1,"Never have I ever given away a present someone gave me.","我从来没有把收到的礼物转手送人。"],
+['n',0,1,"Never have I ever walked into a glass door.","我从来没有一头撞上过玻璃门。"],
+['n',0,1,"Never have I ever complained about someone and sent it to them by mistake.","我从来没有吐槽别人，结果错发给了本人。"],
+['n',0,1,"Never have I ever had a serious conversation with a pet.","我从来没有一本正经地跟宠物聊过天。"],
+['v',0,1,"Who would last longest on a desert island?","流落荒岛，谁能撑得最久？"],
+['v',0,1,"Who would be late to their own birthday party?","谁连自己的生日会都会迟到？"],
+['v',0,1,"Who's most likely to go viral by accident?","谁最可能莫名其妙就在网上火了？"],
+['v',0,1,"Who has the most unread messages?","谁手机里的未读消息最多？"],
+['v',0,1,"Who would make the worst spy?","如果去当卧底，谁会第一个暴露？"],
+['v',0,1,"Who cries at animated films?","谁看动画片都会哭？"],
+['v',0,1,"Who gives great advice and never follows it?","谁劝别人头头是道，自己一条都做不到？"],
+['v',0,1,"Who could get lost with the map open?","谁开着导航都能走丢？"],
+['v',0,1,"Who's the best at haggling?","谁最会砍价？"],
+['b',0,1,"Backwards rock, paper, scissors with {q}: losing a round wins it. Best of three.","和{q}反着玩石头剪刀布，输的才算赢，三局两胜。"],
+['b',0,1,"Staring contest with {q}. First to blink or laugh loses.","和{q}大眼瞪小眼，先眨眼或先笑的输。"],
+['b',0,1,"Take turns with {q} naming countries. First to repeat or stall loses.","和{q}轮流报国家名，先重复或卡住的输。"],
+['b',0,1,"Trade terrible jokes with {q}. First to laugh loses.","和{q}互讲冷笑话，先笑的输。"],
+['b',0,1,"You and {q} take turns humming songs for each other to guess. First one stumped loses.","和{q}轮流哼歌给对方猜，先猜不出来的输。"],
+['b',0,1,"Best animal impression, you against {q}. The group picks the loser.","和{q}比谁学动物叫更像，大家选出输家。"],
+['b',0,1,"You're team cat, {q} is team dog. Argue for 30 seconds each. The group picks the loser.","你是猫派，{q}是狗派，各辩30秒，大家选出输家。"],
+['g',0,1,"Count up round the circle, but clap instead of saying any number with a 7 in it or any multiple of 7.","玩“逢七过”：轮流报数，带7的数和7的倍数都要喊“过”。"],
+['g',0,1,"Pick a theme, like snacks, cartoons or cities. Take turns until someone stalls.","定个主题，比如零食、动画片或城市，轮流说，直到有人卡住。"],
+['g',0,1,"Word chain. Each word starts with the last letter of the one before.","成语接龙，谐音也算。"],
+['g',0,1,"Tell a story together, one sentence each. Don't be the one who runs dry.","故事接龙，每人一句，看谁先编不下去。"],
+['g',0,1,"Quick! Last one to put a finger on their own nose.","快！看谁最后一个摸到自己的鼻子。"],
+['g',0,1,"Everybody freeze. First to move or laugh is out.","一二三，木头人！看谁先动或者先笑。"],
+['g',0,1,"On three, everyone makes an animal noise. Matching animals both lose.","数三下，每人学一种动物叫，学重了的都算输。"],
+['g',0,1,"Take turns naming something red you can see. No repeats, three seconds each.","轮流说一样眼前能看到的红色东西，每人三秒，不许重复。"]
+];
+// Mini dares replace a sip in friends mode.
+const M=[
+["Do five star jumps.","做五个开合跳。"],
+["Hold a superhero pose for ten seconds.","摆一个超级英雄的姿势，坚持十秒。"],
+["Say something nice about the person on your left.","夸一夸坐在你左边的人。"],
+["Do your best evil laugh.","来一段反派式大笑。"],
+["Sing the name of the last thing you ate.","把你上一顿吃的东西唱出来。"],
+["Introduce yourself like a film trailer.","用电影预告片的腔调介绍一下自己。"],
+["Make the face of someone biting into a lemon.","做一个咬到柠檬的表情。"],
+["Top up everyone's water.","给大家添点水。"],
+["Name five vegetables in five seconds.","五秒内说出五种蔬菜。"],
+["Dance using only your eyebrows.","只用眉毛跳一段舞。"],
+["Say your own name backwards.","把自己的名字倒着念一遍。"],
+["Do your best robot voice for one full sentence.","用机器人的声音说完一整句话。"]
+];
+const deck=()=>S.h?C:F;
+let S={p:[],h:2,l:'both',scr:'setup',turn:-1,n:0,card:null,q:0,used:[],sel:[],f:-1};
+try{const o=JSON.parse(localStorage.tipsy||'{}');if(Array.isArray(o.p))S.p=o.p.map(n=>({n:String(n),s:0,d:0}));if(o.l)S.l=o.l;if([0,1,2,3].includes(o.h))S.h=o.h}catch(e){}
 const save=()=>{try{localStorage.tipsy=JSON.stringify({p:S.p.map(x=>x.n),l:S.l,h:S.h})}catch(e){}};
 const bi=(el,a)=>{el.replaceChildren(...['en','zh'].map((c,i)=>{const s=document.createElement('span');s.className=c;s.textContent=a[i];return s}))};
 const btn=(par,a,f,cls)=>{const b=document.createElement('button');Array.isArray(a)?bi(b,a):b.textContent=a;b.className=cls||'';b.onclick=f;par.append(b);return b};
 const msg=a=>bi($('msg'),a);
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-const cur=()=>S.card==='w'?['w',1,1,"Everyone drinks a full glass of water. Hydrated people are hotter.","所有人喝一杯水，水润的人更性感。"]:C[S.card];
+const cur=()=>S.card==='w'?S.h?['w',1,1,"Everyone drinks a full glass of water. Hydrated people are hotter.","所有人喝一杯水，水润的人更性感。"]:['w',0,1,"Everyone has a glass of water. Grab a snack while you're at it.","每人喝杯水，顺便吃点东西垫垫肚子。"]:deck()[S.card];
 const draw=()=>{
-  S.sel=[];
+  const D=deck();S.sel=[];S.f=-1;
   if(S.n&&S.n%10===0&&S.card!=='w'){S.card='w';return}
-  const ok=i=>C[i][1]<=S.h&&C[i][1]>=S.h-1;
-  let pool=C.map((_,i)=>i).filter(i=>ok(i)&&!S.used.includes(i));
-  if(!pool.length){S.used=[];pool=C.map((_,i)=>i).filter(i=>ok(i)&&i!==S.card)}
+  const ok=i=>D[i][1]<=S.h&&D[i][1]>=S.h-1;
+  let pool=D.map((_,i)=>i).filter(i=>ok(i)&&!S.used.includes(i));
+  if(!pool.length){S.used=[];pool=D.map((_,i)=>i).filter(i=>ok(i)&&i!==S.card)}
   S.card=pickOne(pool);S.used.push(S.card);
   S.q=pickOne(S.p.map((_,i)=>i).filter(i=>i!==S.turn));
 };
 const next=()=>{if(S.card!=='w')S.n++;const wasW=S.card==='w';
   if(!wasW&&S.n%10===0){draw();show(1);return}
   S.turn=(S.turn+1)%S.p.length;if(wasW){S.card=null;const n=S.n;S.n=1;draw();S.n=n}else draw();show(1)};
-const swap=()=>{const n=S.n;S.n=1;draw();S.n=n;show(1)};
+const mini=()=>{S.f=pickOne(M.map((_,i)=>i).filter(i=>i!==S.f));show(1)};
+const swap=()=>{if(S.f>=0)return mini();const n=S.n;S.n=1;draw();S.n=n;show(1)};
 function show(anim){
   document.body.dataset.l=S.l;
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.l));
@@ -182,25 +266,32 @@ function show(anim){
   for(const s of['setup','play','over'])$(s).hidden=S.scr!==s;
   if(S.scr==='setup'){$('names').replaceChildren();S.p.forEach((x,i)=>btn($('names'),x.n+'  ×',()=>{S.p.splice(i,1);save();show()}).setAttribute('aria-label','Remove 移除 '+x.n))}
   if(S.scr==='play'){
-    const c=cur(),k=c[0],me=S.p[S.turn],solo=k==='t'||k==='d',fill=s=>s.split('{q}').join(S.p[S.q].n);
-    if(k==='w')bi($('who'),['Everyone','全员']);else $('who').textContent=me.n;
-    bi($('kind'),K[k]);$('ten').textContent=fill(c[3]);$('tzh').textContent=fill(c[4]);
+    const pal=!S.h,mi=S.f>=0,c=cur(),k=c[0],me=S.p[S.turn],solo=k==='t'||k==='d',fill=s=>s.split('{q}').join(S.p[S.q].n);
+    if(k==='w')bi($('who'),['Everyone','全员']);else $('who').textContent=mi&&!solo?S.sel.map(i=>S.p[i].n).join(', '):me.n;
+    bi($('kind'),K[mi?'m':k]);$('ten').textContent=mi?M[S.f][0]:fill(c[3]);$('tzh').textContent=mi?M[S.f][1]:fill(c[4]);
     const s=c[2],e=s>1?s+' sips':'1 sip';
-    bi($('cost'),{t:['Answer, or take '+e,'回答，或喝'+s+'口'],d:['Do it, or take '+e,'完成，或喝'+s+'口'],n:['If you have, take '+e,'做过的人喝'+s+'口'],v:['Point on three. Most votes: '+e,'数三下一起指，票数最多的喝'+s+'口'],b:['Loser takes '+e,'输的人喝'+s+'口'],w:['No excuses','不许赖']}[k]);
+    bi($('cost'),mi?['Instead of a sip','做完就不用喝']:pal&&k!=='w'?{t:['Answer, sip anything you like, or do a mini dare','回答，或喝一口（什么饮料都行），或做个小惩罚'],d:['Do it, sip anything you like, or do a mini dare','完成，或喝一口（什么饮料都行），或做个小惩罚'],n:['If you have: a sip of anything, or a mini dare','做过的人喝一口（什么饮料都行），或做个小惩罚'],v:['Point on three. Most votes: a sip or a mini dare','数三下一起指，票数最多的喝一口，或做个小惩罚'],b:['Loser: a sip of anything, or a mini dare','输的人喝一口（什么饮料都行），或做个小惩罚'],g:['Whoever slips up: a sip or a mini dare','输的人喝一口，或做个小惩罚']}[k]:{t:['Answer, or take '+e,'回答，或喝'+s+'口'],d:['Do it, or take '+e,'完成，或喝'+s+'口'],n:['If you have, take '+e,'做过的人喝'+s+'口'],v:['Point on three. Most votes: '+e,'数三下一起指，票数最多的喝'+s+'口'],b:['Loser takes '+e,'输的人喝'+s+'口'],w:['No excuses','不许赖']}[k]);
     $('pick').replaceChildren();$('acts').replaceChildren();$('swap').hidden=k==='w';
-    if(solo){
+    if(mi){
+      btn($('acts'),['Done','完成'],()=>{(solo?[S.turn]:S.sel).forEach(i=>S.p[i].d++);next()},'main');
+    }else if(solo&&pal){
+      btn($('acts'),['Take a sip','喝一口'],()=>{me.s+=s;next()});
+      btn($('acts'),['Mini dare','小惩罚'],mini);
+      btn($('acts'),['Done','完成'],()=>{me.d++;next()},'main').style.gridColumn='1/-1';
+    }else if(solo){
       btn($('acts'),['Pass, sip '+s,'认怂，喝'+s+'口'],()=>{me.s+=s;next()});
       btn($('acts'),['Done','完成'],()=>{me.d++;next()},'main');
     }else{
       if(k!=='w')(k==='b'?[S.turn,S.q]:S.p.map((_,i)=>i)).forEach(i=>{const b=btn($('pick'),S.p[i].n,()=>{S.sel=S.sel.includes(i)?S.sel.filter(x=>x!==i):[...S.sel,i];show()});b.setAttribute('aria-pressed',S.sel.includes(i))});
-      btn($('acts'),k==='w'||!S.sel.length?['Next card','下一张']:['They drink, next','罚喝，下一张'],()=>{S.sel.forEach(i=>S.p[i].s+=s);next()},'main');
+      if(pal&&S.sel.length)btn($('acts'),['Mini dare','小惩罚'],mini);
+      btn($('acts'),k==='w'||!S.sel.length?['Next card','下一张']:pal?['They sip, next','喝一口，下一张']:['They drink, next','罚喝，下一张'],()=>{S.sel.forEach(i=>S.p[i].s+=s);next()},'main');
     }
     if(anim){const el=$('card');el.classList.remove('in');void el.offsetWidth;el.classList.add('in');scrollTo(0,0)}
   }
   if(S.scr==='over'){
-    const m=Math.max(1,...S.p.map(x=>x.s));$('tally').replaceChildren(...[...S.p].sort((a,b)=>b.s-a.s).map(x=>{
+    const by=S.h?'s':'d',m=Math.max(1,...S.p.map(x=>x[by]));$('tally').replaceChildren(...[...S.p].sort((a,b)=>b[by]-a[by]).map(x=>{
       const d=document.createElement('div'),b=document.createElement('b'),n=document.createElement('span'),t=document.createElement('span'),i=document.createElement('i');
-      n.textContent=x.n;bi(t,[x.s+(x.s===1?' sip, ':' sips, ')+x.d+' done',x.s+'口，完成'+x.d+'次']);i.style.width=x.s/m*100+'%';b.append(n,t);d.append(b,i);return d}));
+      n.textContent=x.n;const e=x.s+(x.s===1?' sip':' sips');bi(t,S.h?[e+', '+x.d+' done',x.s+'口，完成'+x.d+'次']:[x.d+' done, '+e,'完成'+x.d+'次，'+x.s+'口']);i.style.width=x[by]/m*100+'%';b.append(n,t);d.append(b,i);return d}));
   }
 }
 $('add').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;
