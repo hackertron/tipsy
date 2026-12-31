@@ -1,0 +1,78 @@
+// Each card: [sips, English, 中文]. {q} is another player (in the couple deck, the partner).
+// Anything involving touch in the party deck goes to "someone who says yes".
+window.CARDS={
+party:{
+t:[
+[2,"What's the filthiest thought you've had tonight?","你今晚最色的念头是什么？"],
+[2,"Who here have you pictured naked? A smile counts as an answer.","你想象过在场谁不穿衣服的样子？笑了就算回答。"],
+[2,"What do you think about when you touch yourself?","你自慰时通常会想什么？"],
+[3,"What's the kinkiest thing you've done and would do again?","你做过最重口、而且还想再来一次的事是什么？"],
+[2,"What's the one move that never fails on you?","哪一招对你百试百灵？"],
+[2,"Loud, quiet or talkative in bed? Give a sample.","你在床上是大声、安静还是话多？示范一下。"],
+[3,"What's the longest you've gone in one night, and how many rounds?","你一晚上最久多久，几个回合？"],
+[2,"Which position do you pretend to like more than you do?","哪个姿势你其实没那么喜欢，却装作喜欢？"],
+[3,"Tell us about a hookup you'd never admit to sober.","说一次你清醒时绝不会承认的艳遇。"],
+[2,"What's something you want done to you but find hard to ask for?","你希望别人对你做、却难以开口的事是什么？"],
+[2,"Best body part of yours, according to people who've seen it all?","看过你全部的人，说你哪里最好？"],
+[3,"Would you rather watch or be watched? Explain.","你更想看别人，还是被人看？说说为什么。"],
+[2,"What's the dirtiest message you've ever sent? Paraphrase it.","你发过最露骨的消息是什么？大概说说。"],
+[3,"Would you have a threesome with people in this room? Yes or no only.","你愿意和在场的人三人行吗？只答愿意或不愿意。"],
+[2,"What were you wearing the last time someone undressed you?","上次别人帮你脱衣服时，你穿的是什么？"],
+[2,"What sound or word gets you going instantly?","什么声音或哪个词能让你瞬间有感觉？"]],
+d:[
+[3,"Give someone who says yes a slow kiss, anywhere above the waist they choose.","给一位愿意的人一个慢吻，腰部以上，位置由对方选。"],
+[3,"Lose one piece of clothing, slowly, with eye contact.","慢慢脱掉一件衣物，同时保持眼神交流。"],
+[2,"Look at {q} and describe, in one sentence, your perfect night together.","看着{q}，用一句话描述你们的完美一夜。"],
+[3,"Body shot: drink off a willing player's stomach or collarbone.","人体酒杯：从愿意的人的肚子或锁骨上喝一口。"],
+[3,"Straddle a willing player's lap until your next turn.","跨坐在愿意的人腿上，直到你的下一轮。"],
+[2,"Demonstrate your favorite position using only a pillow.","只用一个枕头，示范你最喜欢的姿势。"],
+[2,"Act out your finish face. Hold it for five seconds.","表演你高潮时的表情，保持五秒。"],
+[3,"Pass an ice cube mouth to mouth with someone who says yes.","和愿意的人嘴对嘴传一块冰。"],
+[2,"Whisper to {q} exactly what you'd do with ten minutes and a locked door.","悄悄告诉{q}：给你十分钟和一扇锁上的门，你会做什么。"],
+[3,"Let someone you trust blindfold you. A willing player kisses you once. Guess who.","让你信任的人蒙上你的眼睛，由一位你同意的人吻你一下，猜猜是谁。"],
+[2,"Lick salt off your own wrist as if it's somebody else.","舔掉自己手腕上的盐，就当那是别人的身体。"],
+[3,"Give a willing player a 30-second lap dance. The group picks the song.","给愿意的人跳30秒大腿舞，歌曲由大家选。"],
+[3,"Undo one button or zip on a willing player using only your teeth.","只用牙齿解开愿意的人的一颗扣子或一条拉链。"],
+[2,"Moan the name of the drink you're holding. Three times, building.","呻吟着喊出你手里那杯酒的名字，三遍，层层递进。"],
+[3,"Leave a lipstick or bite mark on a willing player, where they point.","在愿意的人指定的位置，留下一个唇印或牙印。"],
+[2,"Swap one piece of clothing with someone who says yes.","和愿意的人交换一件衣物。"]],
+e:[
+[2,"Everyone takes off one item or drinks.","每人脱一件，或者喝。"],
+[2,"Anyone who's had sex this week drinks.","这周做过爱的人喝。"],
+[2,"Point at who you'd most like to be locked in with. Matching pairs drink together.","一起指向你最想共处一室的人，互相指中的一起喝。"],
+[2,"Hands up if you're turned on right now. Liars drink double.","现在有感觉的举手，撒谎的喝双倍。"],
+[2,"Lights low. Everyone moves one seat closer to somebody.","把灯调暗，每个人往别人身边靠近一个位子。"]]},
+couple:{
+t:[
+[2,"When did you last want me badly and say nothing?","你上次特别想要我却没说，是什么时候？"],
+[2,"Which night of ours do you replay in your head?","我们的哪一晚你会在脑海里反复回放？"],
+[2,"What should I do more of? Show me with your hand on mine.","我应该多做什么？把手放在我手上教我。"],
+[3,"What fantasy would you try with me this month?","这个月你想和我尝试哪个幻想？"],
+[2,"Where do you want to be kissed first tonight?","今晚你想让我先吻哪里？"],
+[2,"What do I wear that makes you want to take it off?","我穿什么最让你想脱掉？"],
+[3,"Where outside the bedroom should we do it next?","下次我们应该在卧室以外的哪里做？"],
+[2,"What do I do that gets you closest, fastest?","我做什么最快让你受不了？"],
+[2,"Do you want slow or rough tonight? Say it like you mean it.","今晚想要温柔还是粗暴一点？认真地说出来。"],
+[3,"What would you do if I were tied up for ten minutes?","如果我被绑住十分钟，你会做什么？"],
+[2,"Which word do you want me to say in your ear?","你想让我在你耳边说哪个词？"],
+[3,"What have you searched for that you want us to try?","你搜过什么，是想和我一起试的？"]],
+d:[
+[3,"Undress {q} one piece at a time. No hands allowed on skin.","一件一件脱掉{q}的衣服，手不许碰到皮肤。"],
+[2,"Kiss from {q}'s ear to collarbone. Take a full minute.","从{q}的耳朵吻到锁骨，用足一分钟。"],
+[3,"Blindfold {q} and use only your mouth for one minute.","蒙上{q}的眼睛，一分钟内只许用嘴。"],
+[3,"Hold {q}'s wrists above their head and kiss them until they ask for more.","把{q}的手腕按在头顶，一直吻到对方想要更多。"],
+[2,"Run an ice cube down {q}'s back, then warm the trail with your breath.","用冰块划过{q}的背，再用呼吸温热那条线。"],
+[3,"Sit on {q}'s lap and move however you like for one song. They can't touch.","坐在{q}腿上，随你怎么动，持续一首歌，对方不许碰你。"],
+[2,"Tell {q} exactly what happens after this game, in detail.","详细告诉{q}，游戏结束后会发生什么。"],
+[3,"Drink a sip from anywhere on {q}'s body.","从{q}身体的任意部位喝一口酒。"],
+[2,"Massage {q}'s thighs for a minute. Stop just before they want you to.","按摩{q}的大腿一分钟，在对方最不想停的时候停下。"],
+[3,"Obey {q} for two minutes.","两分钟内听从{q}的指令。"],
+[2,"Kiss {q} without letting your lips quite touch for 30 seconds.","30秒内，和{q}嘴唇若即若离，就是不吻上。"],
+[3,"Take off whatever {q} points at, as slowly as you can.","{q}指哪件就脱哪件，越慢越好。"]],
+e:[
+[2,"Both of you lose one item. The other person chooses which.","两人各脱一件，由对方选。"],
+[2,"Kiss for one minute. First to pull away drinks.","接吻一分钟，先退开的人喝。"],
+[2,"Lights off, candles or phone glow only from here on.","关灯，从现在起只留烛光或手机的光。"]]}};
+window.DICE={
+a:[["Kiss","亲吻"],["Lick","舔"],["Nibble","轻咬"],["Stroke","抚摸"],["Breathe on","吹气"],["Massage","按摩"]],
+b:[["neck","脖子"],["ear","耳朵"],["lips","嘴唇"],["chest","胸口"],["inner thigh","大腿内侧"],["they choose","对方选"]]};
